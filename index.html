@@ -118,8 +118,7 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 <script>
 (function(){
 'use strict';
-var KEY = 'nh2:dict';
-var LESSON_KEY = 'nh2:lesson5';
+var KEY = 'nh2:lesson5:phrases';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function rid(){ return Math.random().toString(36).slice(2, 10); }
 function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -131,31 +130,21 @@ function loadDict(){
   return null;
 }
 function saveDict(){ try { localStorage.setItem(KEY, JSON.stringify(dict)); return true; } catch(e){ return false; } }
-var dict = loadDict();
-var START_WORDS = [
-  ['ноль','零','líng'], ['один','一','yī'], ['два','二','èr'], ['три','三','sān'],
-  ['четыре','四','sì'], ['пять','五','wǔ'], ['шесть','六','liù'], ['семь','七','qī'],
-  ['восемь','八','bā'], ['девять','九','jiǔ'], ['десять','十','shí'],
-  ['ты','你','nǐ'], ['я','我','wǒ'], ['он','他','tā'], ['они','他们','tāmen'],
-  ['она','她','tā'], ['оно (предмет, животное)','它','tā'], ['Вы (вежливо)','您','nín'],
-  ['притяжательная частица («чей»)','的','de'], ['звать, зваться','叫','jiào'],
-  ['лет (возраст)','岁','suì'], ['час (время)','点','diǎn'], ['сколько (до 10)','几','jǐ']
-];
-var LESSON_WORDS = [
+var LESSON_PHRASES = [
   ['моя девушка','我女朋友','wǒ nǚpéngyou'],
   ['я встречаюсь с другом','我和朋友见面','wǒ hé péngyou jiànmiàn'],
-  ['я хочу домой (с 要)','我要回家','wǒ yào huí jiā'],
-  ['ты пойдёшь до обеда или после обеда?','你上午去还是下午去？','nǐ shàngwǔ qù háishi xiàwǔ qù?'],
+  ['я хочу выпить чаю','我要喝茶','wǒ yào hē chá'],
+  ['ты пойдёшь утром или после обеда?','你上午去还是下午去？','nǐ shàngwǔ qù háishi xiàwǔ qù?'],
   ['у меня нет уроков','我没有课','wǒ méiyǒu kè'],
   ['на улице очень жарко','天气很热','tiānqì hěn rè'],
   ['сейчас очень холодно','现在很冷','xiànzài hěn lěng'],
   ['я пишу иероглифы','我写汉字','wǒ xiě Hànzì'],
-  ['мы учим китайский (汉语)','我们学习汉语','wǒmen xuéxí Hànyǔ'],
+  ['мы учим китайский язык','我们学习汉语','wǒmen xuéxí Hànyǔ'],
   ['ты говоришь по-китайски?','你说中文吗？','nǐ shuō Zhōngwén ma?'],
   ['она моя старшая сестра','她是我姐姐','tā shì wǒ jiějie'],
   ['мама и папа','妈妈和爸爸','māma hé bàba'],
-  ['она девушка (女生)','她是女生','tā shì nǚshēng'],
-  ['он парень (男生)','他是男生','tā shì nánshēng'],
+  ['эта девушка моя подруга','这个女生是我朋友','zhè ge nǚshēng shì wǒ péngyou'],
+  ['он мальчик','他是男生','tā shì nánshēng'],
   ['оно очень маленькое','它很小','tā hěn xiǎo'],
   ['мой дом большой','我家很大','wǒ jiā hěn dà'],
   ['я люблю читать','我喜欢看书','wǒ xǐhuan kàn shū'],
@@ -165,13 +154,15 @@ var LESSON_WORDS = [
   ['один день из моей жизни','我一天的生活','wǒ yì tiān de shēnghuó'],
   ['одна неделя','一个星期','yí ge xīngqī'],
   ['хорошо, до завтра!','好的，明天见！','hǎo de, míngtiān jiàn!'],
-  ['я хочу домой (с 想)','我想回家','wǒ xiǎng huí jiā'],
+  ['я хочу домой','我想回家','wǒ xiǎng huí jiā'],
   ['я хочу спать','我想睡觉','wǒ xiǎng shuìjiào'],
   ['мне пять лет','我五岁','wǒ wǔ suì'],
-  ['один год','一年','yì nián'],
+  ['прожить год в Китае','在中国生活一年','zài Zhōngguó shēnghuó yì nián'],
+  ['на втором этаже','在二楼','zài èr lóu'],
   ['на третьем этаже','在三楼','zài sān lóu'],
-  ['ехать на такси','坐出租车','zuò chūzūchē'],
-  ['сколько тебе лет? (с 多少)','你多少岁？','nǐ duōshao suì?'],
+  ['ехать домой на такси','坐出租车回家','zuò chūzūchē huí jiā'],
+  ['ездить на работу и с работы на такси','坐出租车上下班','zuò chūzūchē shàngxiàbān'],
+  ['сколько у тебя книг?','你有多少本书？','nǐ yǒu duōshao běn shū?'],
   ['учиться два часа','学习两小时','xuéxí liǎng xiǎoshí'],
   ['я обычно занимаюсь дома','我平时在家学习','wǒ píngshí zài jiā xuéxí'],
   ['я делаю домашнее задание','我做作业','wǒ zuò zuòyè'],
@@ -184,59 +175,42 @@ var LESSON_WORDS = [
   ['я иду в супермаркет','我去超市','wǒ qù chāoshì'],
   ['ученик учится в школе','学生在学校学习','xuésheng zài xuéxiào xuéxí'],
   ['который сейчас час?','现在几点？','xiànzài jǐ diǎn?'],
+  ['сейчас полночь','现在是零点','xiànzài shì líng diǎn'],
   ['в девять утра','早上九点','zǎoshang jiǔ diǎn'],
-  ['в десять утра (上午)','上午十点','shàngwǔ shí diǎn'],
-  ['в три часа дня','下午三点','xiàwǔ sān diǎn'],
+  ['в десять утра','上午十点','shàngwǔ shí diǎn'],
+  ['в четыре часа дня','下午四点','xiàwǔ sì diǎn'],
   ['в восемь вечера','晚上八点','wǎnshang bā diǎn'],
-  ['в Китае очень интересно','中国很好玩','Zhōngguó hěn hǎowán'],
+  ['в Китае здорово','中国很好玩','Zhōngguó hěn hǎowán'],
   ['меня зовут Адам','我叫亚当','wǒ jiào Yàdāng'],
   ['я не слушаю музыку','我不听音乐','wǒ bù tīng yīnyuè'],
   ['приходи ко мне домой','来我家','lái wǒ jiā'],
   ['пойти к моему другу домой','去我朋友家','qù wǒ péngyou jiā'],
-  ['январь','一月','yī yuè'], ['февраль','二月','èr yuè'], ['март','三月','sān yuè'],
-  ['апрель','四月','sì yuè'], ['май','五月','wǔ yuè'], ['июнь','六月','liù yuè'],
-  ['июль','七月','qī yuè'], ['август','八月','bā yuè'], ['сентябрь','九月','jiǔ yuè'],
-  ['октябрь','十月','shí yuè'], ['ноябрь','十一月','shíyī yuè'], ['декабрь','十二月','shí’èr yuè']
+  ['первое января','一月一号','yī yuè yī hào'],
+  ['увидимся в феврале','二月见','èr yuè jiàn'],
+  ['восьмое марта','三月八号','sān yuè bā hào'],
+  ['поехать в Китай в апреле','四月去中国','sì yuè qù Zhōngguó'],
+  ['первое мая','五月一号','wǔ yuè yī hào'],
+  ['поехать домой в июне','六月回家','liù yuè huí jiā'],
+  ['десятое июля','七月十号','qī yuè shí hào'],
+  ['двенадцатое августа','八月十二号','bā yuè shí’èr hào'],
+  ['пойти в школу в сентябре','九月上学','jiǔ yuè shàngxué'],
+  ['первое октября','十月一号','shí yuè yī hào'],
+  ['приходи ко мне домой в ноябре','十一月来我家','shíyī yuè lái wǒ jiā'],
+  ['в декабре очень холодно','十二月很冷','shí’èr yuè hěn lěng']
 ];
 
-function addWords(words){
-  words.forEach(function(w){
-    var hz = norm(w[1]);
-    var existing = dict.filter(function(card){ return norm(card.hz) === hz; });
-    if (!existing.length) dict.push({id:rid(), ru:w[0], hz:w[1], py:w[2]});
-    else existing.forEach(function(card){ if (!card.py) card.py = w[2]; });
-  });
-}
-
+var dict = loadDict();
 if (!dict) {
-  dict = [];
-  addWords(START_WORDS);
-  /* свои пары из прошлой версии не теряем */
-  try { var old = JSON.parse(localStorage.getItem('nh1:dict') || '[]'); old.forEach(function(o){
-    if (['молоко','вода','спасибо'].indexOf(o.ru) < 0 && !dict.some(function(d){ return d.hz === o.hz; })) dict.push(o);
-  }); } catch(e){}
-}
-
-function installLesson(){
-  try { if (localStorage.getItem(LESSON_KEY)) return; } catch(e){}
-  dict.forEach(function(card){
-    if (norm(card.hz) === '坐出自次') {
-      card.hz = '坐出租车';
-      card.py = 'zuò chūzūchē';
-    }
-    var base = START_WORDS.find(function(w){ return norm(w[1]) === norm(card.hz); });
-    if (base && !card.py) card.py = base[2];
+  /* Прежний словарь хранится под своим ключом и не смешивается с фразами урока. */
+  dict = LESSON_PHRASES.map(function(phrase){
+    return {id:rid(), ru:phrase[0], hz:phrase[1], py:phrase[2]};
   });
-  addWords(LESSON_WORDS);
-  if (saveDict()) {
-    try { localStorage.setItem(LESSON_KEY, '1'); } catch(e){}
-  }
+  saveDict();
 }
-installLesson();
 
 /* ответ сравниваем без пробелов и знаков препинания */
 function norm(s){ return String(s || '').normalize('NFC').replace(/[\s　.,!?;:'"()\[\]，。！？；：、“”‘’（）《》·…-]/g, ''); }
-function hasCJK(s){ return /[㐀-鿿豈-﫿]/.test(s); }
+function hasMultipleHanzi(s){ return (s.match(/\p{Script=Han}/gu) || []).length >= 2; }
 
 var view = document.getElementById('view');
 var tabTrain = document.getElementById('tab-train'), tabDict = document.getElementById('tab-dict');
@@ -274,7 +248,7 @@ function renderTrainStart(){
     document.getElementById('t-add').onclick = renderDict; return;
   }
   view.innerHTML = '<form class="card" id="t-form" novalidate><h1 style="font-size:clamp(24px,6vw,32px)">Пишем по очереди</h1>'+
-    '<p class="note">По очереди записывайте слово или фразу на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
+    '<p class="note">По очереди записывайте короткие фразы на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
     '<div class="fields"><div class="field"><label for="p1">Пишет первым</label><input id="p1" type="text" value="'+esc(players[0])+'" autocomplete="off"></div>'+
     '<div class="field"><label for="p2">Пишет вторым</label><input id="p2" type="text" value="'+esc(players[1])+'" autocomplete="off"></div></div>'+
     '<button class="btn primary big" type="submit" id="t-start">Начать</button></form>';
@@ -350,9 +324,9 @@ function renderDict(){
   }).join('');
   view.innerHTML = '<div style="display:flex;flex-direction:column;gap:18px">'+
     '<form class="panel" id="d-form" novalidate><h2 style="font-size:18px">'+(editing ? 'Изменить карточку' : 'Новая карточка')+'</h2>'+
-      '<div class="fields"><div class="field"><label for="d-ru">По-русски</label><input id="d-ru" type="text" value="'+esc(f.ru)+'" placeholder="читать книгу" autocomplete="off"></div>'+
-      '<div class="field"><label for="d-hz">Иероглифы</label><input id="d-hz" class="hz" type="text" lang="zh-Hans" value="'+esc(f.hz)+'" placeholder="看书" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>'+
-      '<div class="field"><label for="d-py">Пиньинь (по желанию)</label><input id="d-py" type="text" value="'+esc(f.py)+'" placeholder="kàn shū" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
+      '<div class="fields"><div class="field"><label for="d-ru">По-русски</label><input id="d-ru" type="text" value="'+esc(f.ru)+'" placeholder="я читаю дома" autocomplete="off"></div>'+
+      '<div class="field"><label for="d-hz">Иероглифы</label><input id="d-hz" class="hz" type="text" lang="zh-Hans" value="'+esc(f.hz)+'" placeholder="我在家看书" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>'+
+      '<div class="field"><label for="d-py">Пиньинь (по желанию)</label><input id="d-py" type="text" value="'+esc(f.py)+'" placeholder="wǒ zài jiā kàn shū" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
       '<div class="formacts"><button class="btn primary" type="submit">'+(editing ? 'Сохранить' : 'Добавить')+'</button>'+(editing ? '<button class="btn" type="button" id="d-cancel">Отмена</button>' : '')+'</div></form>'+
     '<div class="label">Карточки в словаре: '+dict.length+'</div>'+
     (dict.length ? '<div class="list">'+rows+'</div>' : '<p class="note">Пока пусто. Добавьте первую карточку выше.</p>')+
@@ -372,7 +346,7 @@ function renderDict(){
     e.preventDefault();
     var ru = ruIn.value.trim(), hz = hzIn.value.trim(), py = pyIn.value.trim();
     if (!ru || !hz) { toast('Заполните оба поля: по-русски и иероглифы.'); (ru ? hzIn : ruIn).focus(); return; }
-    if (!hasCJK(hz)) { toast('В поле «Иероглифы» нужны китайские иероглифы, например 看书.'); hzIn.focus(); return; }
+    if (!hasMultipleHanzi(hz)) { toast('Впишите короткую фразу по-китайски, например 我在家看书.'); hzIn.focus(); return; }
     var dup = dict.find(function(p){ return p.id !== editId && p.ru.toLowerCase() === ru.toLowerCase() && norm(p.hz) === norm(hz); });
     if (dup) { toast('Такая карточка уже есть в словаре.'); return; }
     if (editId) dict = dict.map(function(p){ return p.id === editId ? {id:p.id, ru:ru, hz:hz, py:py} : p; });
