@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Напиши иероглиф</title>
-<meta name="description" content="Пишем иероглифы от руки по очереди: слово по-русски, минута, проверка.">
+<meta name="description" content="Пишем иероглифы от руки по очереди. Короткие фразы по-русски и две подсказки для проверки.">
 <meta name="theme-color" content="#3545C8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%233545C8%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3E%E5%86%99%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700&family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
 <style>
-/* Одна колонка: вкладки «Тренировка» и «Мой словарь»; на тренировке слово, таймер, поле и три кнопки */
 :root{
   --bg:#EDF0F7; --surface:#FFFFFF; --ink:#1B2140; --muted:#5F6684; --line:#D5DAE8;
   --accent:#3545C8; --accent-ink:#FFFFFF; --accent-soft:#E2E6FF;
-  --ok:#1F9D6B; --ok-soft:#D9F3E8; --bad:#D93A3A; --bad-soft:#FCE1E1; --warn:#C77700;
+  --ok:#1F9D6B; --ok-soft:#D9F3E8; --bad:#D93A3A; --bad-soft:#FCE1E1;
   --shadow:0 1px 2px rgba(27,33,64,.08),0 4px 14px rgba(27,33,64,.06);
   --f-display:"Unbounded","Onest",system-ui,sans-serif;
   --f-body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -24,12 +23,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10131F; --surface:#1A1F33; --ink:#EEF0FA; --muted:#9AA1BE; --line:#2C3350;
   --accent:#8C98FF; --accent-ink:#0E1230; --accent-soft:#262E5C;
-  --ok:#3CCB90; --ok-soft:#143A2C; --bad:#FF6B6B; --bad-soft:#47191C; --warn:#FFB54A;
+  --ok:#3CCB90; --ok-soft:#143A2C; --bad:#FF6B6B; --bad-soft:#47191C;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10131F; --surface:#1A1F33; --ink:#EEF0FA; --muted:#9AA1BE; --line:#2C3350;
   --accent:#8C98FF; --accent-ink:#0E1230; --accent-soft:#262E5C;
-  --ok:#3CCB90; --ok-soft:#143A2C; --bad:#FF6B6B; --bad-soft:#47191C; --warn:#FFB54A;
+  --ok:#3CCB90; --ok-soft:#143A2C; --bad:#FF6B6B; --bad-soft:#47191C;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%}
@@ -62,26 +61,13 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:20px 18px 22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .word{font-family:var(--f-display);font-weight:600;font-size:clamp(34px,10vw,58px);line-height:1.1;text-align:center;overflow-wrap:anywhere;padding-block:6px}
-.timer{display:flex;flex-direction:column;gap:8px}
-.timer-row{display:flex;align-items:baseline;justify-content:center;gap:8px}
-.time{font-family:var(--f-display);font-weight:600;font-size:clamp(40px,12vw,56px);line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
-.timer.low .time{color:var(--warn)}
-.timer.out .time{color:var(--bad)}
-.bar{height:12px;border-radius:99px;background:var(--accent-soft);overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px;transform-origin:left;transition:transform .2s linear}
-.timer.low .bar i{background:var(--warn)}
-.timer.out .bar i{background:var(--bad)}
-.answer{width:100%;min-height:72px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-family:var(--f-hanzi);font-size:clamp(28px,8vw,40px);text-align:center}
-.answer::placeholder{font-family:var(--f-body);font-size:20px;color:var(--muted)}
-.answer:focus{border-color:var(--accent);outline:none}
-.answer.ok{border-color:var(--ok);background:var(--ok-soft)}
-.answer.bad{border-color:var(--bad);background:var(--bad-soft)}
-.answer:disabled{opacity:.7}
-.status{min-height:30px;text-align:center;font-size:20px;font-weight:700}
-.status.ok{color:var(--ok)} .status.bad{color:var(--bad)} .status.out{color:var(--bad)}
+.status{text-align:center;font-size:20px;font-weight:700}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
 .hint{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:16px;background:var(--accent-soft)}
 .hint small{font-size:13px;color:var(--muted)}
-.hint .hz{font-size:clamp(40px,12vw,60px);line-height:1.15;letter-spacing:.05em}
+.hint .hz{font-size:clamp(28px,8vw,48px);line-height:1.25;letter-spacing:.05em}
+.hint .reading{font-size:clamp(18px,5vw,26px)}
+.hint{text-align:center;overflow-wrap:anywhere}
 .turn{text-align:center;font-size:17px;color:var(--muted)}
 .turn b{color:var(--ink);font-size:19px}
 .judge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -109,12 +95,13 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);min-width:0}
 .row:first-child{border-top:0}
 .row .ru{flex:1;min-width:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}
-.row .hz{font-size:24px;flex:none}
+.row .zh{min-width:0;text-align:right;overflow-wrap:anywhere}
+.row .hz{font-size:24px}
+.row .reading{font-size:14px;color:var(--muted)}
 .row .acts{display:flex;gap:6px;flex:none}
-@media (max-width:520px){.row{flex-wrap:wrap}.row .acts{width:100%;justify-content:flex-end}}
+@media (max-width:520px){.row{flex-wrap:wrap}.row .zh{max-width:100%}.row .acts{width:100%;justify-content:flex-end}}
 .empty{text-align:center;padding:24px 12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;max-width:min(520px,calc(100% - 32px));box-shadow:var(--shadow)}
-@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -132,7 +119,7 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 (function(){
 'use strict';
 var KEY = 'nh2:dict';
-var SECONDS = 60;
+var LESSON_KEY = 'nh2:lesson5';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function rid(){ return Math.random().toString(36).slice(2, 10); }
 function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -146,20 +133,106 @@ function loadDict(){
 function saveDict(){ try { localStorage.setItem(KEY, JSON.stringify(dict)); return true; } catch(e){ return false; } }
 var dict = loadDict();
 var START_WORDS = [
-  ['ноль','零'],['один','一'],['два','二'],['три','三'],['четыре','四'],['пять','五'],
-  ['шесть','六'],['семь','七'],['восемь','八'],['девять','九'],['десять','十'],
-  ['ты','你'],['я','我'],['он','他'],['они','他们'],['она','她'],['оно (предмет, животное)','它'],
-  ['Вы (вежливо)','您'],['притяжательная частица («чей»)','的'],['звать, зваться','叫'],
-  ['лет (возраст)','岁'],['час (время)','点'],['сколько (до 10)','几']
+  ['ноль','零','líng'], ['один','一','yī'], ['два','二','èr'], ['три','三','sān'],
+  ['четыре','四','sì'], ['пять','五','wǔ'], ['шесть','六','liù'], ['семь','七','qī'],
+  ['восемь','八','bā'], ['девять','九','jiǔ'], ['десять','十','shí'],
+  ['ты','你','nǐ'], ['я','我','wǒ'], ['он','他','tā'], ['они','他们','tāmen'],
+  ['она','她','tā'], ['оно (предмет, животное)','它','tā'], ['Вы (вежливо)','您','nín'],
+  ['притяжательная частица («чей»)','的','de'], ['звать, зваться','叫','jiào'],
+  ['лет (возраст)','岁','suì'], ['час (время)','点','diǎn'], ['сколько (до 10)','几','jǐ']
 ];
+var LESSON_WORDS = [
+  ['моя девушка','我女朋友','wǒ nǚpéngyou'],
+  ['я встречаюсь с другом','我和朋友见面','wǒ hé péngyou jiànmiàn'],
+  ['я хочу домой (с 要)','我要回家','wǒ yào huí jiā'],
+  ['ты пойдёшь до обеда или после обеда?','你上午去还是下午去？','nǐ shàngwǔ qù háishi xiàwǔ qù?'],
+  ['у меня нет уроков','我没有课','wǒ méiyǒu kè'],
+  ['на улице очень жарко','天气很热','tiānqì hěn rè'],
+  ['сейчас очень холодно','现在很冷','xiànzài hěn lěng'],
+  ['я пишу иероглифы','我写汉字','wǒ xiě Hànzì'],
+  ['мы учим китайский (汉语)','我们学习汉语','wǒmen xuéxí Hànyǔ'],
+  ['ты говоришь по-китайски?','你说中文吗？','nǐ shuō Zhōngwén ma?'],
+  ['она моя старшая сестра','她是我姐姐','tā shì wǒ jiějie'],
+  ['мама и папа','妈妈和爸爸','māma hé bàba'],
+  ['она девушка (女生)','她是女生','tā shì nǚshēng'],
+  ['он парень (男生)','他是男生','tā shì nánshēng'],
+  ['оно очень маленькое','它很小','tā hěn xiǎo'],
+  ['мой дом большой','我家很大','wǒ jiā hěn dà'],
+  ['я люблю читать','我喜欢看书','wǒ xǐhuan kàn shū'],
+  ['папа идёт на работу','爸爸去上班','bàba qù shàngbān'],
+  ['мама заканчивает работу в шесть','妈妈六点下班','māma liù diǎn xiàbān'],
+  ['до следующей встречи!','下次见！','xià cì jiàn!'],
+  ['один день из моей жизни','我一天的生活','wǒ yì tiān de shēnghuó'],
+  ['одна неделя','一个星期','yí ge xīngqī'],
+  ['хорошо, до завтра!','好的，明天见！','hǎo de, míngtiān jiàn!'],
+  ['я хочу домой (с 想)','我想回家','wǒ xiǎng huí jiā'],
+  ['я хочу спать','我想睡觉','wǒ xiǎng shuìjiào'],
+  ['мне пять лет','我五岁','wǒ wǔ suì'],
+  ['один год','一年','yì nián'],
+  ['на третьем этаже','在三楼','zài sān lóu'],
+  ['ехать на такси','坐出租车','zuò chūzūchē'],
+  ['сколько тебе лет? (с 多少)','你多少岁？','nǐ duōshao suì?'],
+  ['учиться два часа','学习两小时','xuéxí liǎng xiǎoshí'],
+  ['я обычно занимаюсь дома','我平时在家学习','wǒ píngshí zài jiā xuéxí'],
+  ['я делаю домашнее задание','我做作业','wǒ zuò zuòyè'],
+  ['папа готовит дома','爸爸在家做饭','bàba zài jiā zuò fàn'],
+  ['я встаю в семь','我七点起床','wǒ qī diǎn qǐchuáng'],
+  ['мы пьём чай','我们喝茶','wǒmen hē chá'],
+  ['завтракать в восемь','八点吃早饭','bā diǎn chī zǎofàn'],
+  ['обедать в полдень','中午吃午饭','zhōngwǔ chī wǔfàn'],
+  ['ужинать дома','在家吃晚饭','zài jiā chī wǎnfàn'],
+  ['я иду в супермаркет','我去超市','wǒ qù chāoshì'],
+  ['ученик учится в школе','学生在学校学习','xuésheng zài xuéxiào xuéxí'],
+  ['который сейчас час?','现在几点？','xiànzài jǐ diǎn?'],
+  ['в девять утра','早上九点','zǎoshang jiǔ diǎn'],
+  ['в десять утра (上午)','上午十点','shàngwǔ shí diǎn'],
+  ['в три часа дня','下午三点','xiàwǔ sān diǎn'],
+  ['в восемь вечера','晚上八点','wǎnshang bā diǎn'],
+  ['в Китае очень интересно','中国很好玩','Zhōngguó hěn hǎowán'],
+  ['меня зовут Адам','我叫亚当','wǒ jiào Yàdāng'],
+  ['я не слушаю музыку','我不听音乐','wǒ bù tīng yīnyuè'],
+  ['приходи ко мне домой','来我家','lái wǒ jiā'],
+  ['пойти к моему другу домой','去我朋友家','qù wǒ péngyou jiā'],
+  ['январь','一月','yī yuè'], ['февраль','二月','èr yuè'], ['март','三月','sān yuè'],
+  ['апрель','四月','sì yuè'], ['май','五月','wǔ yuè'], ['июнь','六月','liù yuè'],
+  ['июль','七月','qī yuè'], ['август','八月','bā yuè'], ['сентябрь','九月','jiǔ yuè'],
+  ['октябрь','十月','shí yuè'], ['ноябрь','十一月','shíyī yuè'], ['декабрь','十二月','shí’èr yuè']
+];
+
+function addWords(words){
+  words.forEach(function(w){
+    var hz = norm(w[1]);
+    var existing = dict.filter(function(card){ return norm(card.hz) === hz; });
+    if (!existing.length) dict.push({id:rid(), ru:w[0], hz:w[1], py:w[2]});
+    else existing.forEach(function(card){ if (!card.py) card.py = w[2]; });
+  });
+}
+
 if (!dict) {
-  dict = START_WORDS.map(function(w){ return {id:rid(), ru:w[0], hz:w[1]}; });
+  dict = [];
+  addWords(START_WORDS);
   /* свои пары из прошлой версии не теряем */
   try { var old = JSON.parse(localStorage.getItem('nh1:dict') || '[]'); old.forEach(function(o){
     if (['молоко','вода','спасибо'].indexOf(o.ru) < 0 && !dict.some(function(d){ return d.hz === o.hz; })) dict.push(o);
   }); } catch(e){}
-  saveDict();
 }
+
+function installLesson(){
+  try { if (localStorage.getItem(LESSON_KEY)) return; } catch(e){}
+  dict.forEach(function(card){
+    if (norm(card.hz) === '坐出自次') {
+      card.hz = '坐出租车';
+      card.py = 'zuò chūzūchē';
+    }
+    var base = START_WORDS.find(function(w){ return norm(w[1]) === norm(card.hz); });
+    if (base && !card.py) card.py = base[2];
+  });
+  addWords(LESSON_WORDS);
+  if (saveDict()) {
+    try { localStorage.setItem(LESSON_KEY, '1'); } catch(e){}
+  }
+}
+installLesson();
 
 /* ответ сравниваем без пробелов и знаков препинания */
 function norm(s){ return String(s || '').normalize('NFC').replace(/[\s　.,!?;:'"()\[\]，。！？；：、“”‘’（）《》·…-]/g, ''); }
@@ -177,12 +250,12 @@ function selectTab(name){
   tabTrain.setAttribute('aria-selected', name === 'train' ? 'true' : 'false');
   tabDict.setAttribute('aria-selected', name === 'dict' ? 'true' : 'false');
 }
-tabTrain.onclick = function(){ stopTimer(); renderTrainStart(); };
-tabDict.onclick = function(){ stopTimer(); renderDict(); };
+tabTrain.onclick = renderTrainStart;
+tabDict.onclick = renderDict;
 
 /* ---------- игра вдвоём: пишете от руки по очереди ---------- */
 var deck = [], pos = 0, current = null, lastId = null;
-var timerId = null, endsAt = 0, timeUp = false, revealed = false, marked = null;
+var marked = null;
 var players = loadPlayers(), turn = 0, score = [{ok:0, bad:0}, {ok:0, bad:0}];
 function loadPlayers(){ try { var p = JSON.parse(localStorage.getItem('nh2:players') || 'null'); if (Array.isArray(p) && p.length === 2) return p; } catch(e){} return ['Ученик', 'Преподаватель']; }
 function savePlayers(){ try { localStorage.setItem('nh2:players', JSON.stringify(players)); } catch(e){} }
@@ -192,17 +265,16 @@ function newDeck(){
   if (deck.length > 1 && deck[0].id === lastId) { var t = deck[0]; deck[0] = deck[1]; deck[1] = t; }
   pos = 0; turn = 0; score = [{ok:0, bad:0}, {ok:0, bad:0}];
 }
-function stopTimer(){ if (timerId) { clearInterval(timerId); timerId = null; } }
 
 function renderTrainStart(){
   selectTab('train');
   var n = dict.length;
   if (!n) {
-    view.innerHTML = '<div class="card done empty"><h1 style="font-size:24px">Словарь пуст</h1><p class="note">Добавьте пары «по-русски + иероглифы» во вкладке «Мой словарь».</p><button class="btn primary" id="t-add">Добавить слова</button></div>';
+    view.innerHTML = '<div class="card done empty"><h1 style="font-size:24px">Словарь пуст</h1><p class="note">Добавьте карточку во вкладке «Мой словарь».</p><button class="btn primary" id="t-add">Добавить слова</button></div>';
     document.getElementById('t-add').onclick = renderDict; return;
   }
   view.innerHTML = '<form class="card" id="t-form" novalidate><h1 style="font-size:clamp(24px,6vw,32px)">Пишем по очереди</h1>'+
-    '<p class="note">Приложение показывает слово по-русски, один пишет иероглифы на бумаге за минуту, потом открываете ответ и отмечаете, верно ли. Следующее слово пишет второй. В словаре '+n+' '+plural(n,'слово','слова','слов')+', без повторов до конца круга.</p>'+
+    '<p class="note">По очереди записывайте слово или фразу на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
     '<div class="fields"><div class="field"><label for="p1">Пишет первым</label><input id="p1" type="text" value="'+esc(players[0])+'" autocomplete="off"></div>'+
     '<div class="field"><label for="p2">Пишет вторым</label><input id="p2" type="text" value="'+esc(players[1])+'" autocomplete="off"></div></div>'+
     '<button class="btn primary big" type="submit" id="t-start">Начать</button></form>';
@@ -214,50 +286,35 @@ function renderTrainStart(){
 }
 
 function showWord(){
-  stopTimer();
   if (pos >= deck.length) { renderCircleEnd(); return; }
   current = deck[pos]; lastId = current.id;
-  timeUp = false; revealed = false; marked = null;
+  marked = null;
   view.innerHTML = '<div class="card">'+
-    '<div class="meta"><span>Слово '+(pos + 1)+' из '+deck.length+'</span><span>'+esc(players[0])+' '+score[0].ok+' : '+score[1].ok+' '+esc(players[1])+'</span></div>'+
+    '<div class="meta"><span>Карточка '+(pos + 1)+' из '+deck.length+'</span><span>'+esc(players[0])+' '+score[0].ok+' : '+score[1].ok+' '+esc(players[1])+'</span></div>'+
     '<div class="turn">Пишет: <b>'+esc(players[turn])+'</b></div>'+
     '<div class="word" id="t-word">'+esc(current.ru)+'</div>'+
-    '<div class="timer" id="t-timer"><div class="timer-row"><span class="time" id="t-time">1:00</span></div><div class="bar"><i id="t-bar"></i></div></div>'+
-    '<div class="status" id="t-status" role="status" aria-live="polite"></div>'+
-    '<div class="hint" id="t-hint" hidden><small>Правильно пишется</small><span class="hz">'+esc(current.hz)+'</span></div>'+
-    '<div class="judge" id="t-judge" hidden><button class="btn ok" id="t-ok">✓ Верно</button><button class="btn bad" id="t-bad">✗ С ошибкой</button></div>'+
     '<div class="actions">'+
-      '<button class="btn primary" id="t-show">Показать иероглифы</button>'+
-      '<button class="btn" id="t-next">Следующее слово</button>'+
-    '</div></div>';
-  document.getElementById('t-show').onclick = showHint;
+      '<button class="btn" id="t-show-hz" aria-controls="t-hz" aria-expanded="false">Посмотреть иероглиф</button>'+
+      '<button class="btn" id="t-show-py" aria-controls="t-py" aria-expanded="false">Посмотреть пиньинь</button>'+
+    '</div>'+
+    '<div class="hint" id="t-hz" hidden><small>Иероглифы</small><span class="hz" lang="zh-Hans">'+esc(current.hz)+'</span></div>'+
+    '<div class="hint" id="t-py" hidden><small>Пиньинь</small>'+
+      (current.py ? '<span class="reading" lang="zh-Latn-pinyin">'+esc(current.py)+'</span>' : '<p class="note">Добавьте пиньинь к этой карточке в «Моём словаре».</p>')+'</div>'+
+    '<div class="judge" id="t-judge" hidden><button class="btn ok" id="t-ok">✓ Верно</button><button class="btn bad" id="t-bad">✗ С ошибкой</button></div>'+
+    '<div class="status" id="t-status" role="status" aria-live="polite"></div>'+
+    '<button class="btn" id="t-next">Следующая карточка</button></div>';
+  document.getElementById('t-show-hz').onclick = toggleHint;
+  document.getElementById('t-show-py').onclick = toggleHint;
   document.getElementById('t-next').onclick = nextWord;
   document.getElementById('t-ok').onclick = function(){ mark(true); };
   document.getElementById('t-bad').onclick = function(){ mark(false); };
-  startTimer();
 }
-function startTimer(){ endsAt = Date.now() + SECONDS * 1000; tick(); timerId = setInterval(tick, 200); }
-function tick(){
-  var left = Math.max(0, endsAt - Date.now()), sec = Math.ceil(left / 1000);
-  var tEl = document.getElementById('t-time'), bar = document.getElementById('t-bar'), box = document.getElementById('t-timer');
-  if (!tEl) { stopTimer(); return; }
-  tEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-  bar.style.transform = 'scaleX(' + (left / (SECONDS * 1000)) + ')';
-  box.classList.toggle('low', sec <= 10 && sec > 0);
-  if (left <= 0) onTimeUp();
-}
-function onTimeUp(){
-  stopTimer(); timeUp = true;
-  document.getElementById('t-timer').classList.add('out');
-  if (!revealed) { var st = document.getElementById('t-status'); st.textContent = 'Время вышло'; st.className = 'status out'; }
-}
-function showHint(){
-  if (revealed) return;
-  revealed = true; stopTimer();
-  document.getElementById('t-hint').hidden = false;
-  document.getElementById('t-judge').hidden = false;
-  var b = document.getElementById('t-show'); b.disabled = true; b.classList.remove('primary');
-  var st = document.getElementById('t-status'); st.textContent = 'Сверьте с бумагой'; st.className = 'status';
+
+function toggleHint(){
+  var hint = document.getElementById(this.getAttribute('aria-controls'));
+  hint.hidden = !hint.hidden;
+  this.setAttribute('aria-expanded', String(!hint.hidden));
+  if (this.id === 't-show-hz' && !hint.hidden) document.getElementById('t-judge').hidden = false;
 }
 function mark(ok){
   if (marked !== null) score[turn][marked ? 'ok' : 'bad']--;
@@ -269,12 +326,11 @@ function mark(ok){
 }
 function nextWord(){ pos++; turn = 1 - turn; showWord(); }
 function renderCircleEnd(){
-  stopTimer();
   var n = deck.length;
   var row = function(i){ return '<div><b>'+score[i].ok+'</b><small>'+esc(players[i])+': верно</small></div>'; };
   var lead = score[0].ok === score[1].ok ? 'Ничья' : 'Больше верных: ' + esc(players[score[0].ok > score[1].ok ? 0 : 1]);
   view.innerHTML = '<div class="card done"><h1 style="font-size:clamp(24px,6vw,32px)">Круг пройден</h1>'+
-    '<p class="note">'+n+' '+plural(n,'слово','слова','слов')+'. '+lead+'.</p>'+
+    '<p class="note">'+n+' '+plural(n,'карточка','карточки','карточек')+'. '+lead+'.</p>'+
     '<div class="stats" style="grid-template-columns:1fr 1fr">'+row(0)+row(1)+'</div>'+
     '<button class="btn primary big" id="t-again">Новый круг</button></div>';
   document.getElementById('t-again').onclick = function(){ newDeck(); showWord(); };
@@ -285,25 +341,27 @@ var editId = null, armed = null;
 function renderDict(){
   selectTab('dict');
   var editing = editId ? dict.find(function(p){ return p.id === editId; }) : null;
-  var f = editing || {ru:'', hz:''};
+  var f = editing || {ru:'', hz:'', py:''};
   var rows = dict.map(function(p){
     var arm = armed === p.id;
-    return '<div class="row"><span class="ru">'+esc(p.ru)+'</span><span class="hz">'+esc(p.hz)+'</span>'+
+    return '<div class="row"><span class="ru">'+esc(p.ru)+'</span><div class="zh"><div class="hz" lang="zh-Hans">'+esc(p.hz)+'</div>'+
+      (p.py ? '<div class="reading" lang="zh-Latn-pinyin">'+esc(p.py)+'</div>' : '')+'</div>'+
       '<span class="acts"><button class="btn small" data-edit="'+p.id+'">Изменить</button><button class="btn small danger'+(arm?' armed':'')+'" data-del="'+p.id+'">'+(arm?'Точно удалить?':'Удалить')+'</button></span></div>';
   }).join('');
   view.innerHTML = '<div style="display:flex;flex-direction:column;gap:18px">'+
-    '<form class="panel" id="d-form" novalidate><h2 style="font-size:18px">'+(editing ? 'Изменить пару' : 'Новая пара')+'</h2>'+
-      '<div class="fields"><div class="field"><label for="d-ru">По-русски</label><input id="d-ru" type="text" value="'+esc(f.ru)+'" placeholder="молоко" autocomplete="off"></div>'+
-      '<div class="field"><label for="d-hz">Иероглифы</label><input id="d-hz" class="hz" type="text" lang="zh-Hans" value="'+esc(f.hz)+'" placeholder="牛奶" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>'+
+    '<form class="panel" id="d-form" novalidate><h2 style="font-size:18px">'+(editing ? 'Изменить карточку' : 'Новая карточка')+'</h2>'+
+      '<div class="fields"><div class="field"><label for="d-ru">По-русски</label><input id="d-ru" type="text" value="'+esc(f.ru)+'" placeholder="читать книгу" autocomplete="off"></div>'+
+      '<div class="field"><label for="d-hz">Иероглифы</label><input id="d-hz" class="hz" type="text" lang="zh-Hans" value="'+esc(f.hz)+'" placeholder="看书" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>'+
+      '<div class="field"><label for="d-py">Пиньинь (по желанию)</label><input id="d-py" type="text" value="'+esc(f.py)+'" placeholder="kàn shū" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
       '<div class="formacts"><button class="btn primary" type="submit">'+(editing ? 'Сохранить' : 'Добавить')+'</button>'+(editing ? '<button class="btn" type="button" id="d-cancel">Отмена</button>' : '')+'</div></form>'+
-    '<div class="label">Пары в словаре: '+dict.length+'</div>'+
-    (dict.length ? '<div class="list">'+rows+'</div>' : '<p class="note">Пока пусто. Добавьте первую пару выше.</p>')+
+    '<div class="label">Карточки в словаре: '+dict.length+'</div>'+
+    (dict.length ? '<div class="list">'+rows+'</div>' : '<p class="note">Пока пусто. Добавьте первую карточку выше.</p>')+
     (dict.length ? '<button class="btn primary big" id="d-train">Начать тренировку</button>' : '')+
   '</div>';
-  var form = document.getElementById('d-form'), ruIn = document.getElementById('d-ru'), hzIn = document.getElementById('d-hz');
+  var form = document.getElementById('d-form'), ruIn = document.getElementById('d-ru'), hzIn = document.getElementById('d-hz'), pyIn = document.getElementById('d-py');
   /* Enter во время выбора иероглифа не отправляет форму */
   var dComposing = false, dEnd = 0;
-  [ruIn, hzIn].forEach(function(inp){
+  [ruIn, hzIn, pyIn].forEach(function(inp){
     inp.addEventListener('compositionstart', function(){ dComposing = true; });
     inp.addEventListener('compositionend', function(){ dComposing = false; dEnd = Date.now(); });
     inp.addEventListener('keydown', function(e){
@@ -312,15 +370,15 @@ function renderDict(){
   });
   form.addEventListener('submit', function(e){
     e.preventDefault();
-    var ru = ruIn.value.trim(), hz = hzIn.value.trim();
+    var ru = ruIn.value.trim(), hz = hzIn.value.trim(), py = pyIn.value.trim();
     if (!ru || !hz) { toast('Заполните оба поля: по-русски и иероглифы.'); (ru ? hzIn : ruIn).focus(); return; }
-    if (!hasCJK(hz)) { toast('В поле «Иероглифы» нужны китайские иероглифы, например 牛奶.'); hzIn.focus(); return; }
+    if (!hasCJK(hz)) { toast('В поле «Иероглифы» нужны китайские иероглифы, например 看书.'); hzIn.focus(); return; }
     var dup = dict.find(function(p){ return p.id !== editId && p.ru.toLowerCase() === ru.toLowerCase() && norm(p.hz) === norm(hz); });
-    if (dup) { toast('Такая пара уже есть в словаре.'); return; }
-    if (editId) dict = dict.map(function(p){ return p.id === editId ? {id:p.id, ru:ru, hz:hz} : p; });
-    else dict.unshift({id:rid(), ru:ru, hz:hz});
+    if (dup) { toast('Такая карточка уже есть в словаре.'); return; }
+    if (editId) dict = dict.map(function(p){ return p.id === editId ? {id:p.id, ru:ru, hz:hz, py:py} : p; });
+    else dict.unshift({id:rid(), ru:ru, hz:hz, py:py});
     if (!saveDict()) { toast('Не получилось сохранить: браузер не даёт хранить данные (например, в режиме инкогнито).'); }
-    else toast(editId ? 'Пара сохранена' : 'Пара добавлена');
+    else toast(editId ? 'Карточка сохранена' : 'Карточка добавлена');
     editId = null; renderDict();
     var r = document.getElementById('d-ru'); if (r) r.focus();
   });
@@ -330,7 +388,7 @@ function renderDict(){
     var id = b.dataset.del;
     if (armed !== id) { armed = id; renderDict(); setTimeout(function(){ if (armed === id) { armed = null; if (tabDict.getAttribute('aria-selected') === 'true') renderDict(); } }, 4000); return; }
     armed = null; dict = dict.filter(function(p){ return p.id !== id; }); if (editId === id) editId = null;
-    saveDict(); renderDict(); toast('Пара удалена');
+    saveDict(); renderDict(); toast('Карточка удалена');
   }; });
   var tr = document.getElementById('d-train'); if (tr) tr.onclick = function(){ renderTrainStart(); };
 }
