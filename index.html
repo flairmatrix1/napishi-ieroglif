@@ -45,7 +45,8 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 .seal{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-hanzi);font-weight:700;font-size:20px}
 .tabs{display:flex;gap:4px;padding:4px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px}
 .tab{border:0;background:transparent;padding:8px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--muted);min-height:40px}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.tab[aria-selected="true"],.tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.sets{align-self:flex-start}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:17px;white-space:nowrap}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -61,6 +62,7 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 .card{background:var(--surface);border:1.5px solid var(--line);border-radius:24px;padding:20px 18px 22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .word{font-family:var(--f-display);font-weight:600;font-size:clamp(34px,10vw,58px);line-height:1.1;text-align:center;overflow-wrap:anywhere;padding-block:6px}
+.word.sentence{font-size:clamp(23px,5vw,34px);line-height:1.2}
 .status{text-align:center;font-size:20px;font-weight:700}
 .status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
 .hint{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px;border-radius:16px;background:var(--accent-soft)}
@@ -113,23 +115,28 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
       <button class="tab" role="tab" id="tab-dict" aria-selected="false">Мой словарь</button>
     </div>
   </div>
+  <div class="tabs sets" id="sets" role="group" aria-label="Набор карточек">
+    <button class="tab" type="button" data-set="words-1" aria-pressed="true">Слова 1</button>
+    <button class="tab" type="button" data-set="words-2" aria-pressed="false">Слова 2</button>
+  </div>
   <main id="view"></main>
 </div>
 <script>
 (function(){
 'use strict';
-var KEY = 'nh2:lesson5:phrases';
+var setId = readSet();
+function readSet(){ return location.hash === '#words-2' ? 'words-2' : 'words-1'; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function rid(){ return Math.random().toString(36).slice(2, 10); }
 function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function plural(n, one, few, many){ var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
 
 /* ---------- словарь в браузере ---------- */
-function loadDict(){
-  try { var v = localStorage.getItem(KEY); if (v != null) { var d = JSON.parse(v); if (Array.isArray(d)) return d; } } catch(e){}
+function loadDict(key){
+  try { var v = localStorage.getItem(key); if (v != null) { var d = JSON.parse(v); if (Array.isArray(d)) return d; } } catch(e){}
   return null;
 }
-function saveDict(){ try { localStorage.setItem(KEY, JSON.stringify(dict)); return true; } catch(e){ return false; } }
+function saveDict(){ try { localStorage.setItem(SETS[setId].key, JSON.stringify(dict)); return true; } catch(e){ return false; } }
 var LESSON_PHRASES = [
   ['моя девушка','我女朋友','wǒ nǚpéngyou'],
   ['я встречаюсь с другом','我和朋友见面','wǒ hé péngyou jiànmiàn'],
@@ -199,20 +206,66 @@ var LESSON_PHRASES = [
   ['в декабре очень холодно','十二月很冷','shí’èr yuè hěn lěng']
 ];
 
-var dict = loadDict();
-if (!dict) {
-  /* Прежний словарь хранится под своим ключом и не смешивается с фразами урока. */
-  dict = LESSON_PHRASES.map(function(phrase){
-    return {id:rid(), ru:phrase[0], hz:phrase[1], py:phrase[2]};
+var WORDS_2 = [
+  ['есть яйца','吃鸡蛋','chī jīdàn'],
+  ['купить фрукты','买水果','mǎi shuǐguǒ'],
+  ['купить несколько яблок','买一些苹果','mǎi yìxiē píngguǒ'],
+  ['купить овощи','买菜','mǎi cài'],
+  ['есть яблоки','吃苹果','chī píngguǒ'],
+  ['пойдём!','走吧！','zǒu ba!'],
+  ['пойти принять душ','去洗澡','qù xǐzǎo'],
+  ['на выходных дома','周末在家','zhōumò zài jiā'],
+  ['я хочу купить вот это','我想买这个','wǒ xiǎng mǎi zhèi ge'],
+  ['я хочу купить вон то','我想买那个','wǒ xiǎng mǎi nèi ge'],
+  ['где туалет?','洗手间在哪里？','xǐshǒujiān zài nǎlǐ?'],
+  ['я иду в спортзал','我去健身房','wǒ qù jiànshēnfáng'],
+  ['я хочу съездить в Пекин как турист','我想去北京旅游','wǒ xiǎng qù Běijīng lǚyóu'],
+  ['я играю в игры с другом','我和朋友玩游戏','wǒ hé péngyou wán yóuxì'],
+  ['мы идём в парк','我们去公园','wǒmen qù gōngyuán'],
+  ['от дома до школы','从家到学校','cóng jiā dào xuéxiào'],
+  ['у меня нет времени','我没有时间','wǒ méiyǒu shíjiān'],
+  ['я тоже хочу пойти','我也想去','wǒ yě xiǎng qù'],
+  ['что это?','这是什么？','zhè shì shénme?'],
+  ['фотографировать вместе','一起拍照','yìqǐ pāizhào'],
+  ['позвонить маме','给妈妈打电话','gěi māma dǎ diànhuà'],
+  ['смотреть телевизор дома','在家看电视','zài jiā kàn diànshì'],
+  ['я хочу посмотреть фильм','我想看电影','wǒ xiǎng kàn diànyǐng'],
+  ['Вчера мы со старшей сестрой посмотрели этот фильм.','昨天我和姐姐一起看了这部电影。','zuótiān wǒ hé jiějie yìqǐ kàn le zhè bù diànyǐng.'],
+  ['Сегодня утром я купила эту книгу.','今天早上我买了这本书。','jīntiān zǎoshang wǒ mǎi le zhè běn shū.'],
+  ['Этот фильм я посмотрела вчера, а тот хочу посмотреть сегодня.','这部电影我昨天看了，那部我今天想看。','zhè bù diànyǐng wǒ zuótiān kàn le, nà bù wǒ jīntiān xiǎng kàn.'],
+  ['Вчера вечером мы с другом посмотрели телевизор, а потом пошли спать.','昨天晚上我和朋友一起看了电视，然后去睡觉了。','zuótiān wǎnshang wǒ hé péngyou yìqǐ kàn le diànshì, ránhòu qù shuìjiào le.'],
+  ['Сегодня утром я сделала здесь несколько фотографий.','今天早上我在这里拍了一些照片。','jīntiān zǎoshang wǒ zài zhèlǐ pāi le yìxiē zhàopiàn.'],
+  ['Где ты купила эту книгу?','你在哪里买了这本书？','nǐ zài nǎlǐ mǎi le zhè běn shū?'],
+  ['Куда вы вчера ходили?','你们昨天去哪里了？','nǐmen zuótiān qù nǎlǐ le?'],
+  ['Где вы вчера фотографировались?','你们昨天在哪里拍照？','nǐmen zuótiān zài nǎlǐ pāizhào?'],
+  ['Вчера друг пришёл сюда, и мы вместе поиграли в игры.','昨天朋友来这里了，我们一起玩了游戏。','zuótiān péngyou lái zhèlǐ le, wǒmen yìqǐ wán le yóuxì.'],
+  ['Учитель пришёл сюда, и мы начали учить китайский.','老师来这里了，我们开始学中文。','lǎoshī lái zhèlǐ le, wǒmen kāishǐ xué Zhōngwén.'],
+  ['Сестра приехала, и мы вместе пошли в супермаркет.','姐姐来了，我们一起去了超市。','jiějie lái le, wǒmen yìqǐ qù le chāoshì.'],
+  ['Мы приехали в Пекин.','我们到了北京。','wǒmen dào le Běijīng.']
+];
+
+var SETS = {
+  'words-1': {title:'Слова 1', key:'nh2:lesson5:phrases', phrases:LESSON_PHRASES},
+  'words-2': {title:'Слова 2', key:'nh2:words-2', phrases:WORDS_2}
+};
+
+function openDict(){
+  var selection = SETS[setId];
+  var saved = loadDict(selection.key);
+  if (saved) return saved;
+  return selection.phrases.map(function(phrase, index){
+    return {id:setId+':'+index, ru:phrase[0], hz:phrase[1], py:phrase[2]};
   });
-  saveDict();
 }
+
+var dict = openDict();
 
 /* ответ сравниваем без пробелов и знаков препинания */
 function norm(s){ return String(s || '').normalize('NFC').replace(/[\s　.,!?;:'"()\[\]，。！？；：、“”‘’（）《》·…-]/g, ''); }
 function hasMultipleHanzi(s){ return (s.match(/\p{Script=Han}/gu) || []).length >= 2; }
 
 var view = document.getElementById('view');
+var setButtons = document.getElementById('sets');
 var tabTrain = document.getElementById('tab-train'), tabDict = document.getElementById('tab-dict');
 var toastTimer = null;
 function toast(msg){
@@ -221,11 +274,31 @@ function toast(msg){
   t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.remove(); }, 3000);
 }
 function selectTab(name){
+  setButtons.hidden = false;
   tabTrain.setAttribute('aria-selected', name === 'train' ? 'true' : 'false');
   tabDict.setAttribute('aria-selected', name === 'dict' ? 'true' : 'false');
 }
 tabTrain.onclick = renderTrainStart;
 tabDict.onclick = renderDict;
+function syncSetButtons(){
+  setButtons.querySelectorAll('[data-set]').forEach(function(button){
+    button.setAttribute('aria-pressed', String(button.dataset.set === setId));
+  });
+}
+setButtons.querySelectorAll('[data-set]').forEach(function(button){
+  button.onclick = function(){ if (button.dataset.set !== setId) location.hash = button.dataset.set; };
+});
+window.addEventListener('hashchange', function(){
+  var nextSet = readSet();
+  if (nextSet === setId) return;
+  setId = nextSet;
+  dict = openDict();
+  lastId = editId = armed = null;
+  syncSetButtons();
+  if (tabDict.getAttribute('aria-selected') === 'true') renderDict();
+  else renderTrainStart();
+});
+syncSetButtons();
 
 /* ---------- игра вдвоём: пишете от руки по очереди ---------- */
 var deck = [], pos = 0, current = null, lastId = null;
@@ -248,7 +321,7 @@ function renderTrainStart(){
     document.getElementById('t-add').onclick = renderDict; return;
   }
   view.innerHTML = '<form class="card" id="t-form" novalidate><h1 style="font-size:clamp(24px,6vw,32px)">Пишем по очереди</h1>'+
-    '<p class="note">По очереди записывайте короткие фразы на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
+    '<p class="note">По очереди записывайте слова и фразы на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
     '<div class="fields"><div class="field"><label for="p1">Пишет первым</label><input id="p1" type="text" value="'+esc(players[0])+'" autocomplete="off"></div>'+
     '<div class="field"><label for="p2">Пишет вторым</label><input id="p2" type="text" value="'+esc(players[1])+'" autocomplete="off"></div></div>'+
     '<button class="btn primary big" type="submit" id="t-start">Начать</button></form>';
@@ -261,12 +334,13 @@ function renderTrainStart(){
 
 function showWord(){
   if (pos >= deck.length) { renderCircleEnd(); return; }
+  setButtons.hidden = true;
   current = deck[pos]; lastId = current.id;
   marked = null;
   view.innerHTML = '<div class="card">'+
-    '<div class="meta"><span>Карточка '+(pos + 1)+' из '+deck.length+'</span><span>'+esc(players[0])+' '+score[0].ok+' : '+score[1].ok+' '+esc(players[1])+'</span></div>'+
+    '<div class="meta"><span>'+SETS[setId].title+' · '+(pos + 1)+' из '+deck.length+'</span><span>'+esc(players[0])+' '+score[0].ok+' : '+score[1].ok+' '+esc(players[1])+'</span></div>'+
     '<div class="turn">Пишет: <b>'+esc(players[turn])+'</b></div>'+
-    '<div class="word" id="t-word">'+esc(current.ru)+'</div>'+
+    '<div class="word'+(current.ru.length > 42 ? ' sentence' : '')+'" id="t-word">'+esc(current.ru)+'</div>'+
     '<div class="actions">'+
       '<button class="btn" id="t-show-hz" aria-controls="t-hz" aria-expanded="false">Посмотреть иероглиф</button>'+
       '<button class="btn" id="t-show-py" aria-controls="t-py" aria-expanded="false">Посмотреть пиньинь</button>'+
@@ -300,6 +374,7 @@ function mark(ok){
 }
 function nextWord(){ pos++; turn = 1 - turn; showWord(); }
 function renderCircleEnd(){
+  setButtons.hidden = false;
   var n = deck.length;
   var row = function(i){ return '<div><b>'+score[i].ok+'</b><small>'+esc(players[i])+': верно</small></div>'; };
   var lead = score[0].ok === score[1].ok ? 'Ничья' : 'Больше верных: ' + esc(players[score[0].ok > score[1].ok ? 0 : 1]);
@@ -328,7 +403,7 @@ function renderDict(){
       '<div class="field"><label for="d-hz">Иероглифы</label><input id="d-hz" class="hz" type="text" lang="zh-Hans" value="'+esc(f.hz)+'" placeholder="我在家看书" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>'+
       '<div class="field"><label for="d-py">Пиньинь (по желанию)</label><input id="d-py" type="text" value="'+esc(f.py)+'" placeholder="wǒ zài jiā kàn shū" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
       '<div class="formacts"><button class="btn primary" type="submit">'+(editing ? 'Сохранить' : 'Добавить')+'</button>'+(editing ? '<button class="btn" type="button" id="d-cancel">Отмена</button>' : '')+'</div></form>'+
-    '<div class="label">Карточки в словаре: '+dict.length+'</div>'+
+    '<div class="label">'+SETS[setId].title+' · '+dict.length+'</div>'+
     (dict.length ? '<div class="list">'+rows+'</div>' : '<p class="note">Пока пусто. Добавьте первую карточку выше.</p>')+
     (dict.length ? '<button class="btn primary big" id="d-train">Начать тренировку</button>' : '')+
   '</div>';
