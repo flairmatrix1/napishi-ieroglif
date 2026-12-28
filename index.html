@@ -105,6 +105,7 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
 .empty{text-align:center;padding:24px 12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;max-width:min(520px,calc(100% - 32px));box-shadow:var(--shadow)}
 </style>
+<link rel="stylesheet" href="handwriting/practice.css">
 </head>
 <body>
 <div class="wrap">
@@ -113,6 +114,7 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-train" aria-selected="true">Тренировка</button>
       <button class="tab" role="tab" id="tab-dict" aria-selected="false">Мой словарь</button>
+      <button class="tab" role="tab" id="tab-write" aria-selected="false">Письмо пальцем</button>
     </div>
   </div>
   <div class="tabs sets" id="sets" role="group" aria-label="Набор карточек">
@@ -122,6 +124,9 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
   </div>
   <main id="view"></main>
 </div>
+<script src="handwriting/hanzi-writer.min.js"></script>
+<script src="handwriting/data.js"></script>
+<script src="handwriting/practice.js"></script>
 <script>
 (function(){
 'use strict';
@@ -285,6 +290,7 @@ function hasRequiredHanzi(s){ return (s.match(/\p{Script=Han}/gu) || []).length 
 var view = document.getElementById('view');
 var setButtons = document.getElementById('sets');
 var tabTrain = document.getElementById('tab-train'), tabDict = document.getElementById('tab-dict');
+var tabWrite = document.getElementById('tab-write');
 var toastTimer = null;
 function toast(msg){
   var t = document.querySelector('.toast');
@@ -292,12 +298,22 @@ function toast(msg){
   t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.remove(); }, 3000);
 }
 function selectTab(name){
+  if (name !== 'write' && writing) writing.dispose();
   setButtons.hidden = false;
-  tabTrain.setAttribute('aria-selected', name === 'train' ? 'true' : 'false');
-  tabDict.setAttribute('aria-selected', name === 'dict' ? 'true' : 'false');
+  tabTrain.setAttribute('aria-selected', String(name === 'train'));
+  tabDict.setAttribute('aria-selected', String(name === 'dict'));
+  tabWrite.setAttribute('aria-selected', String(name === 'write'));
 }
-tabTrain.onclick = renderTrainStart;
-tabDict.onclick = renderDict;
+function leaveWriting(){
+  if (location.hash === '#write') history.replaceState(null,'','#' + setId);
+}
+tabTrain.onclick = function(){ leaveWriting(); renderTrainStart(); };
+tabDict.onclick = function(){ leaveWriting(); renderDict(); };
+tabWrite.onclick = function(){
+  if (!writing) return;
+  if (location.hash === '#write') writing.show();
+  else location.hash = 'write';
+};
 function syncSetButtons(){
   setButtons.querySelectorAll('[data-set]').forEach(function(button){
     button.setAttribute('aria-pressed', String(button.dataset.set === setId));
@@ -307,8 +323,9 @@ setButtons.querySelectorAll('[data-set]').forEach(function(button){
   button.onclick = function(){ if (button.dataset.set !== setId) location.hash = button.dataset.set; };
 });
 window.addEventListener('hashchange', function(){
+  if (location.hash === '#write' && writing) { writing.show(); return; }
   var nextSet = readSet();
-  if (nextSet === setId) return;
+  if (nextSet === setId && tabWrite.getAttribute('aria-selected') !== 'true') return;
   setId = nextSet;
   dict = openDict();
   lastId = editId = armed = null;
@@ -460,7 +477,15 @@ function renderDict(){
   var tr = document.getElementById('d-train'); if (tr) tr.onclick = function(){ renderTrainStart(); };
 }
 
-renderTrainStart();
+var writing = window.HanziWriter && window.NapishiHandwritingData && window.createFingerWriting
+  ? window.createFingerWriting({
+      view,setButtons,selectTab,loadDict,sets:SETS,esc,shuffle,plural,toast,
+      HanziWriter:window.HanziWriter,data:window.NapishiHandwritingData
+    })
+  : null;
+if (!writing) tabWrite.hidden = true;
+if (location.hash === '#write' && writing) writing.show();
+else renderTrainStart();
 })();
 </script>
 </body>
