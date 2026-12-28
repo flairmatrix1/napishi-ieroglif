@@ -118,14 +118,13 @@ h1,h2{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
   <div class="tabs sets" id="sets" role="group" aria-label="Набор карточек">
     <button class="tab" type="button" data-set="words-1" aria-pressed="true">Слова 1</button>
     <button class="tab" type="button" data-set="words-2" aria-pressed="false">Слова 2</button>
+    <button class="tab" type="button" data-set="words-3" aria-pressed="false">Слова 3</button>
   </div>
   <main id="view"></main>
 </div>
 <script>
 (function(){
 'use strict';
-var setId = readSet();
-function readSet(){ return location.hash === '#words-2' ? 'words-2' : 'words-1'; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function rid(){ return Math.random().toString(36).slice(2, 10); }
 function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -237,10 +236,28 @@ var WORDS_2 = [
   ['от школы до дома','从学校到家','cóng xuéxiào dào jiā']
 ];
 
+var WORDS_3 = [
+  ['поскольку …, то …','因为…所以…','yīnwèi … suǒyǐ …'],
+  ['день рождения','生日','shēngrì'],
+  ['сам, сама','自己','zìjǐ'],
+  ['ненадолго, через минутку','一会儿','yíhuìr'],
+  ['все, оба','都','dōu'],
+  ['но, однако','但是','dànshì'],
+  ['английский язык','英语','yīngyǔ'],
+  ['с, вместе с','跟','gēn']
+];
+
 var SETS = {
-  'words-1': {title:'Слова 1', key:'nh2:lesson5:phrases', phrases:LESSON_PHRASES},
-  'words-2': {title:'Слова 2', key:'nh2:words-2:vocabulary', phrases:WORDS_2}
+  'words-1': {title:'Слова 1', key:'nh2:lesson5:phrases', phrases:LESSON_PHRASES, minHanzi:2},
+  'words-2': {title:'Слова 2', key:'nh2:words-2:vocabulary', phrases:WORDS_2, minHanzi:1},
+  'words-3': {title:'Слова 3', key:'nh2:words-3:vocabulary', phrases:WORDS_3, minHanzi:1}
 };
+
+function readSet(){
+  var hash = location.hash.slice(1);
+  return Object.prototype.hasOwnProperty.call(SETS, hash) ? hash : 'words-1';
+}
+var setId = readSet();
 
 function openDict(){
   var selection = SETS[setId];
@@ -263,7 +280,7 @@ var dict = openDict();
 
 /* ответ сравниваем без пробелов и знаков препинания */
 function norm(s){ return String(s || '').normalize('NFC').replace(/[\s　.,!?;:'"()\[\]，。！？；：、“”‘’（）《》·…-]/g, ''); }
-function hasRequiredHanzi(s){ return (s.match(/\p{Script=Han}/gu) || []).length >= (setId === 'words-2' ? 1 : 2); }
+function hasRequiredHanzi(s){ return (s.match(/\p{Script=Han}/gu) || []).length >= SETS[setId].minHanzi; }
 
 var view = document.getElementById('view');
 var setButtons = document.getElementById('sets');
@@ -322,7 +339,7 @@ function renderTrainStart(){
     document.getElementById('t-add').onclick = renderDict; return;
   }
   view.innerHTML = '<form class="card" id="t-form" novalidate><h1 style="font-size:clamp(24px,6vw,32px)">Пишем по очереди</h1>'+
-    '<p class="note">По очереди записывайте '+(setId === 'words-2' ? 'слова и выражения' : 'слова и фразы')+' на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
+    '<p class="note">По очереди записывайте '+(SETS[setId].minHanzi === 1 ? 'слова и выражения' : 'слова и фразы')+' на бумаге. Сверьтесь с иероглифами и отметьте результат. Если нужно вспомнить произношение, откройте пиньинь. В словаре '+n+' '+plural(n,'карточка','карточки','карточек')+', без повторов до конца круга.</p>'+
     '<div class="fields"><div class="field"><label for="p1">Пишет первым</label><input id="p1" type="text" value="'+esc(players[0])+'" autocomplete="off"></div>'+
     '<div class="field"><label for="p2">Пишет вторым</label><input id="p2" type="text" value="'+esc(players[1])+'" autocomplete="off"></div></div>'+
     '<button class="btn primary big" type="submit" id="t-start">Начать</button></form>';
@@ -422,7 +439,7 @@ function renderDict(){
     e.preventDefault();
     var ru = ruIn.value.trim(), hz = hzIn.value.trim(), py = pyIn.value.trim();
     if (!ru || !hz) { toast('Заполните оба поля: по-русски и иероглифы.'); (ru ? hzIn : ruIn).focus(); return; }
-    if (!hasRequiredHanzi(hz)) { toast(setId === 'words-2' ? 'Впишите слово по-китайски, например 时间.' : 'Впишите короткую фразу по-китайски, например 我在家看书.'); hzIn.focus(); return; }
+    if (!hasRequiredHanzi(hz)) { toast(SETS[setId].minHanzi === 1 ? 'Впишите слово по-китайски, например 时间.' : 'Впишите короткую фразу по-китайски, например 我在家看书.'); hzIn.focus(); return; }
     var dup = dict.find(function(p){ return p.id !== editId && p.ru.toLowerCase() === ru.toLowerCase() && norm(p.hz) === norm(hz); });
     if (dup) { toast('Такая карточка уже есть в словаре.'); return; }
     if (editId) dict = dict.map(function(p){ return p.id === editId ? {id:p.id, ru:ru, hz:hz, py:py} : p; });
